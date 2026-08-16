@@ -14,8 +14,6 @@ class AuthMenu:
             return user
         except ValidationError as error:
             print(f"Registration failed: {error}")
-        except AuthenticationError as error:
-            print(f"Registration failed: {error}")
 
     @staticmethod
     def login():
