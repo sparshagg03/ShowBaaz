@@ -32,15 +32,15 @@ class VenueService:
         try:
             if not seat_number or seat_number.isspace() or not category or category.isspace():
                 raise ValidationError("Seat number or Category cannot be empty")
-            seat = Seat(None,seat_number,venue_id,category)
+            seat_to_add = Seat(None,seat_number,venue_id,category)
             #print("DEBUG venue_id:", seat.venue_id)
             seats=self.venue_db.get_seats_for_venue(venue_id)
-            for s in seats:
-                if s.seat_name == seat.seat_name:
+            for seat in seats:
+                if seat.seat_name == seat_to_add.seat_name:
                     raise ValidationError("Seat number already exists")
-            seat.seat_id = self.venue_db.add_seat(seat)
-            app_logger.info(f"Seat {seat.seat_id} Added Successfully")
-            return seat
+            seat_to_add.seat_id = self.venue_db.add_seat(seat_to_add)
+            app_logger.info(f"Seat {seat_to_add.seat_id} Added Successfully")
+            return seat_to_add
         except ValidationError as e:
             app_logger.error(str(e))
             raise

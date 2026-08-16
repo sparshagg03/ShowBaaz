@@ -23,7 +23,5 @@ class AuthMenu:
             user=auth_service.login(username,password)
             print(f"Welcome, {user.username}!")
             return user
-        except ValidationError as error:
-            print(f"Login failed: {error}")
-        except AuthenticationError as error:
+        except (ValidationError,AuthenticationError) as error:
             print(f"Login failed: {error}")

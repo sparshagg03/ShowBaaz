@@ -3,6 +3,7 @@ from services.MovieEvent import MovieEventService
 from services.Venue import VenueService
 from services.Show import ShowService
 from models.show import Show
+from utils.help_time_format import format_time
 
 movie_event_service = MovieEventService()
 venue_service = VenueService()
@@ -22,15 +23,15 @@ class ShowMenu:
             )
         while True:
             try:
-                choice = int(input("Enter movie/event number: "))
-                if choice < 1 or choice > len(movie_events):
+                movie_choice = int(input("Enter movie/event number: "))
+                if movie_choice < 1 or movie_choice > len(movie_events):
                     raise ValidationError(f"Selection must be between 1 and {len(movie_events)}")
                 break
             except ValidationError as error:
                 print(error)
             except ValueError:
                 print("Choice must be an integer.")
-        selected_event = movie_events[choice - 1]
+        selected_event = movie_events[movie_choice - 1]
         venues = venue_service.get_venues_by_user_id(user.user_id)
         if not venues:
             print("No venues available.")
@@ -43,24 +44,24 @@ class ShowMenu:
             )
         while True:
             try:
-                choice = int(input("Enter venue number: "))
-                if choice < 1 or choice > len(venues):
+                venue_choice = int(input("Enter venue number: "))
+                if venue_choice < 1 or venue_choice > len(venues):
                     raise ValidationError(f"Selection must be between 1 and {len(venues)}")
                 break
             except ValidationError as error:
                 print(error)
             except ValueError:
                 print("Choice must be an integer.")
-        selected_venue = venues[choice - 1]
-        start_time = input("Enter start time: ")
-        end_time = input("Enter end time: ")
+        selected_venue = venues[venue_choice - 1]
+        start_time = input("Enter start time(HH:MM): ")
+        end_time = input("Enter end time(HH:MM): ")
         try:
             show = Show(None,selected_event.movie_event_id,selected_venue.venue_id,start_time,end_time)
             added_show=show_service.add_show(show)
             print("Show added successfully.")
             while True:
-                category = input("Enter seat category (or 'done' to finish): ")
-                if category.lower() == "done":
+                category = input("Enter seat category (or 'done' to finish): ").upper()
+                if category == "DONE":
                     break
                 try:
                     price = int(input(f"Enter price for {category}: "))
@@ -82,19 +83,19 @@ class ShowMenu:
         if not shows:
             print("You have no shows available.")
             return
-        for index, show in enumerate(shows, start=1):
+        for i, show in enumerate(shows):
             print(
-                f"{index}. "
+                f"{i+1}. "
                 f"Show ID: {show.show_id} | "
                 f"{format_time(show.start_time)} - "
                 f"{format_time(show.end_time)}"
             )
         while True:
             try:
-                choice = int(input("Enter show number: "))
-                if choice < 1 or choice > len(shows):
+                show_choice = int(input("Enter show number: "))
+                if show_choice < 1 or show_choice > len(shows):
                     raise ValidationError(f"Selection must be between 1 and {len(shows)}")
-                selected_show = shows[choice - 1]
+                selected_show = shows[show_choice - 1]
                 break
             except ValidationError as error:
                 print(error)
@@ -117,8 +118,3 @@ class ShowMenu:
                 except ValueError:
                     print("Price must be an integer.")
         print("Show prices set successfully.")
-
-def format_time(minutes):
-    hours = minutes // 60
-    minutes = minutes % 60
-    return f"{hours:02d}:{minutes:02d}"

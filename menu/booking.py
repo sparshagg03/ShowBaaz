@@ -3,10 +3,12 @@ from services.MovieEvent import MovieEventService
 from services.Venue import VenueService
 from services.Show import ShowService
 from services.Booking import BookingService
+from utils.help_time_format import format_time
 movie_event_service = MovieEventService()
 venue_service = VenueService()
 show_service = ShowService()
 booking_service = BookingService()
+
 class BookMenu:
     @staticmethod
     def select_venue(movie_event_id):
@@ -22,8 +24,8 @@ class BookMenu:
             )
         while True:
             try:
-                choice1 = int(input("Enter Venue: "))
-                if choice1 < 1 or choice1 > len(venues):
+                venue_choice = int(input("Enter Venue: "))
+                if venue_choice < 1 or venue_choice > len(venues):
                     raise ValidationError(f"Venue selection must be between 1 and {len(venues)}")
                 else:
                     break
@@ -33,7 +35,7 @@ class BookMenu:
             except ValueError as e:
                 print("Choice must be an integer")
                 continue
-        return venues[choice1-1]
+        return venues[venue_choice-1]
 
     @staticmethod
     def select_show(movie_event_id,venue_id):
@@ -41,15 +43,15 @@ class BookMenu:
         if not shows:
             print("No shows available.")
             return None
-        for show in shows:
+        for i,show in enumerate(shows):
             print(
-                f"{show.show_id}. "
+                f"{i+1}. "
                 f"{format_time(show.start_time)} - {format_time(show.end_time)}"
             )
         while True:
             try:
-                choice1=int(input("Enter Show: "))
-                if choice1<1 or choice1>len(shows):
+                show_choice=int(input("Enter Show: "))
+                if show_choice<1 or show_choice>len(shows):
                     raise ValidationError(f"Show selection must be between 1 and {len(shows)}")
                 else:
                     break
@@ -59,7 +61,7 @@ class BookMenu:
             except ValueError as e:
                 print("Choice must be an integer")
                 continue
-        return shows[choice1-1]
+        return shows[show_choice-1]
 
     def select_seats(self,show_id):
         available_seats = booking_service.show_seat_map(show_id)
@@ -75,11 +77,11 @@ class BookMenu:
         print("2. Show suggested")
         while True:
             try:
-                choice2=input("Enter choice: ")
-                if choice2=="1":
+                seat_choice=input("Enter choice: ")
+                if seat_choice=="1":
                     seat_ids=self.select_seats_manually(available_seats)
                     break
-                elif choice2 == "2":
+                elif seat_choice == "2":
                     seat_ids = self.suggest_seats(show_id)
                     break
                 else:
@@ -132,13 +134,13 @@ class BookMenu:
         if not movie_events:
             print("No movies/events are currently available.")
             return None
-        for event in movie_events:
-            print(f"{event.movie_event_id} {event.title} ({event.event_type})")
+        for i,event in enumerate(movie_events):
+            print(f"{i+1} {event.title} ({event.event_type})")
 
         while True:
             try:
-                choice=int(input("Enter Movie/Event selection: "))
-                if choice<1 or choice>len(movie_events):
+                movie_choice=int(input("Enter Movie/Event selection: "))
+                if movie_choice<1 or movie_choice>len(movie_events):
                     raise ValidationError(f"Movie/Event selection must be between 1 and {len(movie_events)}")
                 else:
                     break
@@ -148,11 +150,16 @@ class BookMenu:
             except ValueError as e:
                 print("Choice must be an integer")
                 continue
-        selected_movie_event=movie_events[choice-1]
+        selected_movie_event=movie_events[movie_choice-1]
         selected_venue=self.select_venue(selected_movie_event.movie_event_id)
+        if selected_venue is None:
+            return None
         selected_show=self.select_show(selected_movie_event.movie_event_id,selected_venue.venue_id)
+        if selected_show is None:
+            return None
         selected_seat_ids=self.select_seats(selected_show.show_id)
-        #print(selected_seat_ids)
+        if selected_seat_ids is None:
+            return None
         try:
             booking=booking_service.create_booking(user.user_id, selected_show.show_id, selected_seat_ids)
             print("\nBooking Successful.")
@@ -205,11 +212,10 @@ class BookMenu:
             return
         while True:
             try:
-                choice = int(
-                    input("Enter booking number to cancel: "))
-                if choice < 1 or choice > len(bookings):
+                user_booking_choice = int(input("Enter booking number to cancel: "))
+                if user_booking_choice < 1 or user_booking_choice > len(bookings):
                     raise ValidationError(f"Selection must be between 1 and {len(bookings)}")
-                selected_booking = bookings[choice - 1]
+                selected_booking = bookings[user_booking_choice - 1]
                 if selected_booking.status == "CANCELLED":
                     print("This booking is already cancelled.")
                     return
@@ -220,9 +226,3 @@ class BookMenu:
                 print(error)
             except ValueError:
                 print("Choice must be an integer.")
-
-
-def format_time(minutes):
-    hours = minutes // 60
-    minutes = minutes % 60
-    return f"{hours:02d}:{minutes:02d}"

@@ -2,7 +2,7 @@ from db_functions.show import ShowDB
 from models.show import Show
 from exceptions.exceptions import ValidationError,InvalidShowTimeError
 from logger.logger import app_logger
-from datetime import datetime
+from utils.help_time_format import parse_time
 
 class ShowService:
     def __init__(self):
@@ -48,10 +48,3 @@ class ShowService:
 
     def get_shows_by_user_id(self, user_id):
         return self.show_db.get_shows_by_user_id(user_id)
-
-def parse_time(time):
-    try:
-        time_in_format = datetime.strptime(time, "%H:%M")
-        return time_in_format.hour * 60 + time_in_format.minute
-    except ValueError:
-        raise InvalidShowTimeError("Time must be in HH:MM format.")

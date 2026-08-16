@@ -13,12 +13,11 @@ class BookingService:
     def create_booking(self,user_id,show_id,seat_ids):
         try:
             if not seat_ids:
-                raise ValidationError
+                raise ValidationError("At least one seat is required")
             if len(seat_ids) != len(set(seat_ids)):
                 raise ValidationError("Duplicate seats selected")
             available_seats=self.show_db.get_available_seats_by_show_id(show_id)
             seat_map={seat.seat_id:seat for seat in available_seats}
-            #print(seat_ids)
             total_amt=0
             for seat_id in seat_ids:
                 if seat_map.get(seat_id) is None:
